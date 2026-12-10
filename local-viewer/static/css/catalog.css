@@ -1,0 +1,678 @@
+/* File catalog: Files, Photos by date, file detail, Day View file tabs.
+   Layout, header, table, facts, tags and
+   tiles come from components.css; this file holds only catalog-specific parts. */
+
+/* Sidebar facets; all but the search box arrive after the files (catalog-sidebar.js). */
+.cat-sidebar,
+.cat-sidebar-counts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    min-width: 0;
+}
+
+.cat-facet h3,
+.cat-sidebar label {
+    display: block;
+    font-size: var(--fs-md);
+    font-weight: var(--fw-bold);
+    margin: 0 0 var(--sp-1);
+}
+
+.cat-opt {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    padding: 2px var(--sp-2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    text-decoration: none;
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+}
+
+.cat-opt-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cat-opt .n {
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.cat-opt:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+.cat-opt.active {
+    background: var(--accent-fill);
+    box-shadow: inset 3px 0 var(--accent);
+    font-weight: var(--fw-bold);
+}
+
+.cat-crumbs {
+    font-size: var(--fs-sm);
+    margin-bottom: var(--sp-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cat-crumbs a.current {
+    color: var(--text);
+    font-weight: var(--fw-bold);
+    text-decoration: none;
+}
+
+.cat-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: var(--sp-1);
+}
+
+.cat-pair .form-control {
+    font-size: var(--fs-sm);
+    padding: 2px var(--sp-1);
+}
+
+.cat-main {
+    min-width: 0;
+}
+
+/* The Bay Life Map's filters a link from its Photos layer brought: a line of their own under the title. */
+.cat-map-filter {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+/* Around a file's time (?around=): its line, with the time before and after it to choose, and the file itself marked
+   in the list, which opens scrolled to it with the files just after it in view above. */
+.cat-around {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+}
+
+.tile.is-around {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+}
+
+.data-table tr.is-around > td {
+    background: var(--accent-fill);
+}
+
+.is-around {
+    scroll-margin-top: 30vh;
+}
+
+/* Filter bar facts: a line per kind, its name first and heaviest,
+   then its groups of values as toggles, each count bold. A group too wide for what is left of the line moves under
+   it whole, and its values wrap only when it is wider than the line. */
+.facts-bar {
+    margin-bottom: var(--sp-3);
+}
+
+.facts-row {
+    flex-wrap: nowrap;
+    align-items: baseline;
+    margin-bottom: var(--sp-2);
+}
+
+.facts-kind {
+    flex: 0 0 5.5rem;
+    margin: 0;
+    font-size: var(--fs-md);
+    font-weight: var(--fw-bold);
+}
+
+.facts-groups {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-2) var(--sp-4);
+    min-width: 0;
+}
+
+.facts-group {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-2);
+    min-width: 0;
+}
+
+.facts-group-label {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    white-space: nowrap;
+}
+
+.facts-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1);
+    min-width: 0;
+}
+
+.facts-values .nav-control {
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+}
+
+.facts-any {
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+/* Grid tiles: thumbnail, then time and size on one caption line. */
+.cat-thumb {
+    position: relative;
+    aspect-ratio: 1;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cat-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.cat-thumb .bi {
+    font-size: 3rem;
+    color: var(--text);
+}
+
+.cat-thumb-name {
+    position: absolute;
+    left: var(--sp-2);
+    right: var(--sp-2);
+    bottom: var(--sp-2);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cat-flag {
+    position: absolute;
+    top: var(--sp-1);
+    left: var(--sp-1);
+    background: var(--bad-solid);
+    color: var(--on-solid);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+    padding: 0 var(--sp-1);
+    border-radius: var(--radius-sm);
+}
+
+.cat-cap {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    padding: var(--sp-1) var(--sp-2);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.cat-cap .t {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cat-cap .s {
+    flex: none;
+    font-weight: var(--fw-bold);
+}
+
+/* Photos and Files grids: wide enough for the widest caption (2026-12-28 23:59, 12 crops, 999.9 MB) on one line, uncut. */
+.cat-grid {
+    --tile-min: 17rem;
+}
+
+.cat-grid .cat-cap .t {
+    flex: 1;
+}
+
+/* Check photo categories: each photo square whatever its shape, its number and two answers on one line under it,
+   and wide enough for his three marks on one line under them (278 px at 16 px a rem). */
+.cat-checks {
+    --tile-min: 18rem;
+}
+
+.cat-checks .cat-thumb {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.cat-check {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+}
+
+.cat-check .form-select {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Under them, his three marks on one line: Adult, AI-generated, To delete. */
+.cat-marks {
+    flex: none;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    padding-top: 0;
+}
+
+.cat-marks label {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    margin: 0;
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.cat-marks .form-check-input {
+    margin: 0;
+}
+
+/* A photo's crops in lists: the crop icon, with the number for two or more. */
+.crop-count {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+/* List thumbnails */
+.cat-mini {
+    display: block;
+    width: 2.5rem;
+    height: 2.5rem;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    background: var(--media-bg);
+}
+
+span.cat-mini {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* A crop cut by CSS from a picture of the whole photo: the box has the
+   crop's shape as shown; inside, the crop's rectangle of the upright picture is flipped, then turned. A straightened
+   crop's picture turns by --crop-tilt about the rectangle's centre. */
+.crop-cut {
+    position: relative;
+    display: block;
+    flex: none;
+    overflow: hidden;
+    aspect-ratio: var(--crop-ratio);
+}
+
+.crop-cut > span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--crop-lw);
+    height: var(--crop-lh);
+    transform: translate(-50%, -50%) rotate(var(--crop-turn)) scale(var(--crop-fx), var(--crop-fy));
+}
+
+.crop-cut > span > img {
+    position: absolute;
+    left: calc(-100% * var(--crop-l) / var(--crop-w));
+    top: calc(-100% * var(--crop-t) / var(--crop-h));
+    width: calc(100% / var(--crop-w));
+    height: calc(100% / var(--crop-h));
+    max-width: none;
+    max-height: none;
+    object-fit: fill;
+    transform-origin: calc(100% * (var(--crop-l) + var(--crop-w) / 2)) calc(100% * (var(--crop-t) + var(--crop-h) / 2));
+    transform: rotate(var(--crop-tilt, 0deg));
+}
+
+/* In a square tile: inside it, as the grid's thumbnails; filling it, as the day page's and the list's. */
+.cat-thumb > .crop-cut {
+    width: calc(100% * min(1, var(--crop-ratio)));
+}
+
+.day-photo-link > .crop-cut,
+span.cat-mini > .crop-cut {
+    width: calc(100% * max(1, var(--crop-ratio)));
+}
+
+.cat-mini-icon {
+    font-size: var(--fs-xl);
+}
+
+.cat-pages {
+    display: flex;
+    gap: var(--sp-4);
+    align-items: center;
+    justify-content: center;
+    margin: var(--sp-5) 0;
+}
+
+/* Detail */
+.cat-preview {
+    background: var(--media-bg);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-2);
+}
+
+.cat-preview img {
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+}
+
+/* The photo showing, zoomed as on the Rephoto pair page (static/js/photo-zoom.js): its pane spans the preview with the
+   photo centred in it, and the script clips the pane to where the whole photo lies, so a zoomed photo keeps its place
+   on the page. */
+.cat-zoom {
+    position: relative;
+    align-self: stretch;
+    overflow: hidden;
+    touch-action: pan-x pan-y;
+}
+
+.cat-zoom > img {
+    display: block;
+    margin-inline: auto;
+}
+
+/* The crop showing: never larger than its own pixels, and short enough that the page's heading above and the zoom,
+   the strip and the download link under it stay on screen. */
+.cat-zoom > .crop-cut {
+    width: min(100%, var(--crop-px), calc(max(12rem, 100vh - 20rem) * var(--crop-ratio)));
+    margin-inline: auto;
+}
+
+.cat-zoom > img,
+.cat-zoom > .crop-cut {
+    transform-origin: 0 0;
+    cursor: zoom-in;
+    user-select: none;
+}
+
+.cat-zoom.is-zoomed {
+    touch-action: none;
+}
+
+.cat-zoom.is-zoomed > * {
+    cursor: grab;
+}
+
+.cat-zoom.is-zoomed.is-panning > * {
+    cursor: grabbing;
+}
+
+.cat-zoom-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-2);
+}
+
+.cat-zoom-level {
+    min-width: 4.5em;
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+}
+
+/* Full screen: the preview fills the screen, the photo as tall as leaves the zoom, the strip and the link in view. */
+.cat-preview:fullscreen {
+    justify-content: center;
+    border-radius: 0;
+    overflow: auto;
+}
+
+.cat-preview:fullscreen .cat-zoom > img {
+    max-height: calc(100vh - 10rem);
+}
+
+.cat-preview:fullscreen .cat-zoom > .crop-cut {
+    width: min(100%, var(--crop-px), calc(max(12rem, 100vh - 10rem) * var(--crop-ratio)));
+}
+
+/* The original and each crop, under the picture showing. */
+.crop-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: var(--sp-3);
+    margin-top: var(--sp-1);
+}
+
+.crop-strip img {
+    cursor: pointer;
+}
+
+.crop-strip .crop-pick:first-child {
+    margin-right: var(--sp-4);
+}
+
+.crop-pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-1);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--on-solid);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+.crop-strip .crop-pick > img {
+    max-width: 10rem;
+    max-height: 4.5rem;
+}
+
+.crop-strip .crop-pick > .crop-cut {
+    width: min(10rem, calc(4.5rem * var(--crop-ratio)));
+}
+
+.crop-pick > img,
+.crop-pick > .crop-cut {
+    outline: 3px solid transparent;
+    outline-offset: 3px;
+}
+
+.crop-pick:hover > img,
+.crop-pick:hover > .crop-cut {
+    outline-color: var(--on-solid);
+}
+
+.crop-pick.is-showing {
+    font-weight: var(--fw-bold);
+}
+
+.crop-pick.is-showing > img,
+.crop-pick.is-showing > .crop-cut {
+    outline-color: var(--accent);
+}
+
+.cat-preview > a {
+    color: var(--on-solid);
+}
+
+.cat-preview .mp-audio {
+    margin: var(--sp-6) 0;
+}
+
+.cat-preview iframe {
+    width: 100%;
+    height: 80vh;
+    border: 0;
+}
+
+.cat-preview-icon {
+    font-size: 6rem;
+    padding: var(--sp-6);
+    color: var(--on-solid);
+}
+
+.cat-inline-form {
+    display: inline-flex;
+    gap: var(--sp-1);
+    align-items: center;
+}
+
+.cat-inline-form .form-control,
+.cat-inline-form .form-select {
+    width: auto;
+    font-size: var(--fs-sm);
+    padding: 2px var(--sp-1);
+}
+
+.cat-tag-remove {
+    background: none;
+    border: 0;
+    color: var(--text);
+    padding: 0 0 0 var(--sp-1);
+    font-weight: var(--fw-bold);
+}
+
+.cat-tag-remove:hover {
+    color: var(--bad);
+}
+
+/* A file's facts not shown by default, under its others: a heading below the section's own. */
+.cat-more > summary {
+    font-size: var(--fs-lg);
+    margin: var(--sp-4) 0 var(--sp-2);
+}
+
+.cat-raw {
+    padding: var(--sp-3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+/* Day View file tabs */
+.day-files-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-2);
+}
+
+.day-files-head strong {
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.day-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    gap: var(--sp-1);
+}
+
+.day-photo-off-map {
+    margin: calc(-1 * var(--sp-1)) 0 var(--sp-2);
+    font-size: var(--fs-sm);
+}
+
+.day-photo-off-map strong {
+    font-variant-numeric: tabular-nums;
+}
+
+/* The time and the map pin are a line under the picture (DESIGN-SYSTEM.md rule 18). */
+.day-photo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.day-photo-link {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--media-bg);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    color: var(--on-solid);
+}
+
+.day-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.day-photo-link .bi {
+    font-size: var(--fs-2xl);
+}
+
+.day-photo-cap {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    min-height: 1.5rem;
+}
+
+.day-photo-time {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Photos on the Day View map: the pin shows one; hovering its marker rings the tile, outside its pixels. */
+.day-photo-locate {
+    margin-left: auto;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font-size: var(--fs-xs);
+}
+
+.day-photo-locate:hover,
+.day-photo-locate:focus-visible {
+    background: var(--accent-solid);
+    border-color: var(--accent-solid);
+    color: var(--on-solid);
+}
+
+.day-photo.is-map-hover .day-photo-link {
+    outline: 3px solid var(--accent);
+}

@@ -1,0 +1,337 @@
+/* Design tokens: the only file that holds raw colors, font stacks and scale values.
+   Every other stylesheet, template and script refers to these names.
+   Design tokens for the Rephoto local viewer.
+
+   Themes: light is the default (the Bay Life Map look). A page opts into the dark theme with
+   {% block theme %}dark{% endblock %}, which sets data-bs-theme="dark" on <html>. */
+
+:root {
+    /* Typography */
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', Consolas, monospace;
+    --fs-xs: 0.75rem;     /* 12px: axis ticks, legends, dense metadata */
+    --fs-sm: 0.875rem;    /* 14px: controls, dense tables, captions */
+    --fs-md: 1rem;        /* 16px: body text, table rows */
+    --fs-lg: 1.125rem;    /* 18px: card titles, emphasized values */
+    --fs-xl: 1.375rem;    /* 22px: section headings, inline metrics */
+    --fs-2xl: 1.75rem;    /* 28px: page titles, metric values */
+    --fw-regular: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+    --fw-bold: 700;
+    --lh-tight: 1.25;
+    --lh-normal: 1.5;
+
+    /* Spacing (4px base) */
+    --sp-1: 0.25rem;
+    --sp-2: 0.5rem;
+    --sp-3: 0.75rem;
+    --sp-4: 1rem;
+    --sp-5: 1.5rem;
+    --sp-6: 2rem;
+    --sp-7: 3rem;
+
+    /* Shape */
+    --radius-sm: 3px;     /* controls, inputs, badges */
+    --radius: 6px;        /* cards, panels, tiles, popovers */
+    --radius-pill: 999px;
+    --control-height: 32px;
+
+    /* Layers */
+    --z-sticky: 20;
+    --z-map-overlay: 450;
+    --z-map-controls: 1001;
+    --z-popover: 1100;
+    --z-tooltip: 2000;
+    --z-overlay: 9999;
+
+    --dur-fast: 0.12s;
+
+    /* Neutrals (light theme) */
+    --bg: #f6f8fb;              /* page */
+    --surface: #ffffff;         /* cards, panels, tiles */
+    --surface-raised: #eef4fd;  /* card headers, toolbars, table heads, inputs */
+    --surface-hover: #dbeafe;   /* hovered rows and controls */
+    --border: #000000;          /* dividers and card outlines */
+    --border-strong: #000000;   /* control outlines */
+    --text: #000000;            /* all neutral text */
+    --text-inverse: #ffffff;    /* text on dark fills */
+
+    /* Accent: links, focus, selection. Never cyan. */
+    --accent: #0047ff;              /* links, focus rings, selection underline */
+    --accent-hover: #0036c4;        /* link hover */
+    --accent-solid: #0047ff;        /* filled buttons and active segments, white text */
+    --accent-solid-hover: #0036c4;
+    --accent-fill: #dbeafe;         /* selected tab or row background, --text on top */
+    --accent-tint: rgba(0, 71, 255, 0.10);  /* time-synced or hovered highlight */
+    --on-solid: #ffffff;            /* text on --accent-solid and --bad-solid */
+    --on-bright: #000000;           /* text on bright fills that stay bright in both themes (--src-photo, --hue-*) */
+
+    /* Status */
+    --ok: #047857;
+    --warn: #a16207;
+    --bad: #b91c1c;
+    --bad-solid: #b91c1c;          /* filled error badges, white text */
+    --ok-tint: rgba(4, 120, 87, 0.12);
+    --warn-tint: rgba(161, 98, 7, 0.12);
+    --bad-tint: #ffe1e1;
+
+    /* Categorical hues for data encodings that carry a legend (types, columns, tags) */
+    --hue-blue: #60a5fa;
+    --hue-indigo: #818cf8;
+    --hue-purple: #a78bfa;
+    --hue-pink: #f472b6;
+    --hue-red: #f87171;
+    --hue-orange: #fb923c;
+    --hue-amber: #fbbf24;
+    --hue-lime: #a3e635;
+    --hue-green: #4ade80;
+    --hue-white: #ffffff;
+
+    /* Source identity colors */
+    --src-chatgpt: #74aa9c;
+    --src-claude: #cc785c;
+    --src-signal: #3a76f0;
+    --src-google: #4285f4;
+    --src-youtube: #ff4e45;
+    --src-youtube-solid: #c4302b;   /* filled, white text */
+    --src-x: #000000;
+    --src-photo: #fbbf24;
+    --src-manifold: #818cf8;
+    --src-ideogram: #a78bfa;
+
+    /* Conversation roles: AI chat message tints, legends and labels. */
+    --role-user: var(--hue-blue);
+    --role-assistant: var(--src-chatgpt);
+    --role-tool: var(--hue-purple);
+    --role-system: var(--hue-amber);
+
+    /* Chart series, in assignment order. Read in JS via Tokens.series(i).
+       Dark variants, so lines and labels stay legible on white. */
+    --series-1: #1d4ed8;
+    --series-2: #be185d;
+    --series-3: #15803d;
+    --series-4: #c2410c;
+    --series-5: #6d28d9;
+    --series-6: #a16207;
+    --series-7: #b91c1c;
+    --series-8: #4d7c0f;
+    --series-9: #4338ca;
+    --series-10: #9a3412;
+    --series-11: #1e40af;
+    --series-12: #9d174d;
+
+    /* Movement palette: map paths, speed bands, legends. Read in JS via Tokens.movement(mode). */
+    --movement-stationary: #6b7280;
+    --movement-walking: #22c55e;
+    --movement-walking_or_cycling: #eab308;
+    --movement-cycling: #3b82f6;
+    --movement-driving: #f97316;
+    --movement-boating: #4f46e5;
+    --movement-flying: #a855f7;
+    --movement-running: #ef4444;
+    --movement-unknown: #9ca3af;
+
+    /* Sleep stages, deeper sleep darker */
+    --sleep-deep: #1e3a8a;
+    --sleep-light: #60a5fa;
+    --sleep-rem: #a855f7;
+    --sleep-asleep: #818cf8;
+    --sleep-awake: #f472b6;
+    --sleep-out-of-bed: #fb923c;
+    --sleep-unknown: #9ca3af;
+
+    /* Map markers and overlays */
+    --map-start: #22c55e;
+    --map-end: #ef4444;
+    --map-stay: #8b5cf6;            /* stops and visits to places */
+    --map-labeled: #db2777;         /* labeled time and usual activities */
+    --map-network: #f97316;
+    --map-beside: #92400e;          /* Another device's points at moments a device ranked above it recorded */
+    --map-photo: #0891b2;           /* Points from photos he took; photos' wedges */
+    --map-outlier: #ef4444;
+    --map-outlier-fill: #fecaca;
+    --map-selected: #6ea8fe;
+    --map-lasso: #000000;           /* A map's lasso (the Day View's and the points inside it, the Rephoto map's), on a --map-marker-edge halo */
+    --map-marker-edge: #ffffff;
+    --map-label-bg: rgba(255, 255, 255, 0.92);
+    --map-label-water: #154a5e;     /* Water names on CARTO's vector Voyager, 5.9:1 on its water */
+    --map-preserve: #7e22ce;        /* Midpen preserve outlines and fills (Bay Life Map) */
+    --map-road-driven: #1d4ed8;     /* Roads driven, one line per direction (Bay Life Map) */
+    --map-road-selected: #dc2626;   /* The driven road whose details are open */
+    --map-gps-inside: #059669;      /* GPS points inside the place (place page) */
+    --map-gps-outside: #d97706;     /* GPS points outside it */
+    --map-city-outline: #1f2937;    /* City and town borders (Bay Life Map) */
+    --map-city-days: #c2410c;       /* City fill, stronger the more days there */
+    --map-goal: #be185d;            /* A goal not reached yet (Bay Life Map) */
+    --map-goal-reached: #15803d;    /* A goal reached */
+    --map-command: #111827;         /* Where a spoken command was said (recording page) */
+    --map-note: #0f766e;            /* Where a note was said (recording page) */
+    /* The Rephoto map's frames, the phone app's colors for the same marks;
+       skipped is the mark called Never. A favorite has its star instead; its gold stays
+       the historic photos' proposed spot and a New spot's disc, and sepia is a historic photo's disc. */
+    --map-rephoto-favorite: var(--favorite);
+    --map-rephoto-historic: #8a5a2b;
+    --map-rephoto-retaken: #1fc95b;
+    --map-rephoto-skipped: #d71a1a;
+    --map-rephoto-spread: #000000;  /* Lines from a spot to its photos spread round it, on a --map-marker-edge halo */
+    /* The keys under a rephoto pair's standpoint pictures (rephoto_standpoints.py */
+       draws them in */
+    --rephoto-old: #c81e1e;         /* The old photo's camera and points, From above */
+    --rephoto-retake: #1e3cc8;      /* The retake's */
+    --rephoto-seen: #28c850;        /* What the retake shows of the old photo: seen again */
+    --rephoto-hidden: #e63c28;      /* Hidden by something nearer */
+    --rephoto-gone: #fad228;        /* Gone */
+    --rephoto-near: #7a0403;        /* Distance: turbo's end for the nearest */
+    --rephoto-far: #30123b;         /* And for the farthest */
+    --map-label-halo-dark: rgba(0, 0, 0, 0.75); /* Around white labels over satellite pictures (Bay Life Map's Map menu) */
+    /* Hill shading over CARTO's maps and the pictures (Bay Life Map's Map menu) */
+    --map-hillshade-shadow: #3d3426;
+    --map-hillshade-highlight: #ffffff;
+    --map-hillshade-accent: #3d3426;
+    /* ESA WorldCover 2021's classes, as its tiles color them (Product User Manual v2.0, table 1) */
+    --map-landcover-trees: #006400;
+    --map-landcover-shrubs: #ffbb22;
+    --map-landcover-grass: #ffff4c;
+    --map-landcover-crops: #f096ff;
+    --map-landcover-built: #fa0000;
+    --map-landcover-bare: #b4b4b4;
+    --map-landcover-snow: #f0f0f0;
+    --map-landcover-water: #0064c8;
+    --map-landcover-wetland: #0096a0;
+    --map-landcover-mangroves: #00cf75;
+    --map-landcover-moss: #fae6a0;
+    /* His paths on isometric sf's map: the site's color where it painted nothing, and
+       the preview's ground and cell grid, drawn until its author agrees to its tiles being drawn */
+    --map-isometric-water: #2a6670;
+    --map-isometric-preview: #eef0e8;
+    --map-isometric-grid: #bec4b4;
+    /* Backdrops shown while tiles load; each matches its tile set's land color. */
+    --basemap-osm: #f2efe9;
+    --basemap-topo: #e9e9e4;
+    --basemap-usgs-topo: #fbfbfb;
+    --basemap-satellite: #1b2522;
+    --basemap-carto-light: #fbf8f3;
+    --basemap-carto-pale: #fafaf8;
+    --basemap-carto-dark: #0a0a0a;
+
+    /* Data scales, low to high (ColorBrewer). Read in JS via Tokens.get(); text on them is --on-bright.
+       Temperature (RdYlBu) is fixed year-round: --scale-temp-1 is 30F, --scale-temp-11 is 100F, 7F apart.
+       Table cells mix it half with --surface so black text keeps 7:1; map dots use it at full strength.
+       Sky (Greys) and precipitation (Blues) are light classes only, for the same reason. */
+    --scale-temp-1: #313695;
+    --scale-temp-2: #4575b4;
+    --scale-temp-3: #74add1;
+    --scale-temp-4: #abd9e9;
+    --scale-temp-5: #e0f3f8;
+    --scale-temp-6: #ffffbf;
+    --scale-temp-7: #fee090;
+    --scale-temp-8: #fdae61;
+    --scale-temp-9: #f46d43;
+    --scale-temp-10: #d73027;
+    --scale-temp-11: #a50026;
+    --scale-sky-1: #ffffff;
+    --scale-sky-2: #f0f0f0;
+    --scale-sky-3: #d9d9d9;
+    --scale-sky-4: #bdbdbd;
+    --scale-sky-5: #969696;
+    --scale-precip-1: #f7fbff;
+    --scale-precip-2: #deebf7;
+    --scale-precip-3: #c6dbef;
+    --scale-precip-4: #9ecae1;
+    --scale-precip-5: #6baed6;
+    /* Roads traveled by how often, how lately or since when (Bay Life Map), low to high (plasma, its pale end cut
+       off so lines stay visible on light and dark tiles alike). */
+    --scale-road-1: #0d0887;
+    --scale-road-2: #6a00a8;
+    --scale-road-3: #b12a90;
+    --scale-road-4: #e16462;
+    --scale-road-5: #fca636;
+
+    /* The favorite star (.favorite-star), both themes: the Rephoto app's gold, edged in black as the app edges it,
+       so it shows on white, on a map and on dark alike. */
+    --favorite: #ffc107;
+    --favorite-edge: #000000;
+
+    /* Scrims and elevation. Text on a scrim or on --media-bg is --on-solid. */
+    --media-bg: #000000;        /* letterbox behind photos, video and thumbnails, both themes */
+    --media-hover: rgba(255, 255, 255, 0.2);  /* hovered controls on --media-bg or a scrim */
+    --scrim: rgba(0, 0, 0, 0.9);
+    --scrim-soft: rgba(0, 0, 0, 0.55);
+    --shadow-1: 0 2px 6px rgba(0, 0, 0, 0.12);
+    --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.18);
+
+    /* Bootstrap bridge: Bootstrap needs some colors as r,g,b triplets.
+       Keep each triplet equal to the token named in its comment. */
+    --accent-rgb: 0, 71, 255;               /* --accent */
+    --accent-hover-rgb: 0, 54, 196;         /* --accent-hover */
+    --accent-solid-rgb: 0, 71, 255;         /* --accent-solid */
+    --ok-rgb: 4, 120, 87;                   /* --ok */
+    --warn-rgb: 161, 98, 7;                 /* --warn */
+    --bad-rgb: 185, 28, 28;                 /* --bad */
+    --text-rgb: 0, 0, 0;                    /* --text */
+    --bg-rgb: 246, 248, 251;                /* --bg */
+    --surface-raised-rgb: 238, 244, 253;    /* --surface-raised */
+    --border-strong-rgb: 0, 0, 0;           /* --border-strong */
+}
+
+/* Dark theme: role tokens, plus the X brand color (black on light, white on dark).
+   Other hues, sources and movement stay identical. */
+[data-bs-theme="dark"] {
+    --bg: #0a0f14;
+    --surface: #10171e;
+    --surface-raised: #161f28;
+    --surface-hover: #1e2a36;
+    --border: #243240;
+    --border-strong: #52677a;   /* 3:1 against --bg */
+    --text: #ffffff;
+    --text-inverse: #000000;
+
+    --accent: #6ea8fe;
+    --accent-hover: #9ec5fe;
+    --accent-solid: #1d4ed8;
+    --accent-solid-hover: #2563eb;
+    --accent-fill: #1e3a8a;
+    --accent-tint: rgba(110, 168, 254, 0.14);
+
+    --ok: #00d68f;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --bad-solid: #b91c1c;
+    --ok-tint: rgba(0, 214, 143, 0.14);
+    --warn-tint: rgba(251, 191, 36, 0.14);
+    --bad-tint: rgba(248, 113, 113, 0.15);
+
+    --src-x: #ffffff;
+
+    --map-label-bg: rgba(10, 15, 20, 0.92);
+    --map-command: #f9fafb;
+
+    --shadow-1: 0 2px 6px rgba(0, 0, 0, 0.35);
+    --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.45);
+
+    /* Bright series for dark backgrounds. */
+    --series-1: #60a5fa;
+    --series-2: #f472b6;
+    --series-3: #4ade80;
+    --series-4: #fb923c;
+    --series-5: #a78bfa;
+    --series-6: #facc15;
+    --series-7: #f87171;
+    --series-8: #a3e635;
+    --series-9: #818cf8;
+    --series-10: #fdba74;
+    --series-11: #93c5fd;
+    --series-12: #f9a8d4;
+
+    --accent-rgb: 110, 168, 254;
+    --accent-hover-rgb: 158, 197, 254;
+    --accent-solid-rgb: 29, 78, 216;
+    --ok-rgb: 0, 214, 143;
+    --warn-rgb: 251, 191, 36;
+    --bad-rgb: 248, 113, 113;
+    --text-rgb: 255, 255, 255;
+    --bg-rgb: 10, 15, 20;
+    --surface-raised-rgb: 22, 31, 40;
+    --border-strong-rgb: 82, 103, 122;
+}

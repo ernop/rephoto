@@ -1,0 +1,1044 @@
+/* Rephoto pair comparison and list layout. */
+
+/* The page is as tall as the window and the photos take what the head and the toolbar leave, in CSS alone, as in the
+   crop lab: a height measured in script would lag the head's wrapping by a frame. */
+@media (min-width: 901px) {
+    body:has(.rp-split) {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+    }
+
+    body:has(.rp-split) > main {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .split.is-fill.rp-split {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 20rem;
+    }
+
+    /* The Rephoto map's photos and picked photo, side by side beside the map, each scrolling on its own. */
+    .split.rp-panes {
+        grid-template-rows: minmax(0, 1fr);
+        align-items: stretch;
+        min-height: 0;
+    }
+
+    .rp-photos,
+    .rp-picked {
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    .rp-panes .section-head:first-child {
+        margin-top: 0;
+    }
+}
+
+/* The photos on black: two side by side, or one at a time with the others in the same place behind it, hidden but
+   still drawn, so a flip or a blink shows a picture at once. */
+.rp-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--sp-2);
+    min-width: 0;
+    min-height: 0;
+    padding: var(--sp-2);
+    border-radius: var(--radius);
+    background: var(--media-bg);
+}
+
+.rp-stage.is-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.rp-stage:fullscreen {
+    border-radius: 0;
+}
+
+.rp-shot {
+    grid-row: 1;
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+}
+
+.rp-stage.is-side .rp-shot.is-retake {
+    grid-column: 2;
+}
+
+.rp-shot.is-behind {
+    visibility: hidden;
+}
+
+/* Each photo in a pane: zoom enlarges and moves the photo inside it, and static/js/rephoto-pair.js clips
+   the pane to where the whole photo lies, so a zoomed photo keeps the photo's place on the screen. The pane is what
+   the script measures, as the zoom moves the photo. */
+.rp-pane {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: pan-x pan-y;
+}
+
+.rp-pane img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform-origin: 0 0;
+    cursor: pointer;
+    user-select: none;
+}
+
+.rp-stage.is-zoomed .rp-pane {
+    touch-action: none;
+}
+
+.rp-stage.is-zoomed .rp-pane img {
+    cursor: grab;
+}
+
+.rp-stage.is-zoomed.is-panning .rp-shot .rp-pane img {
+    cursor: grabbing;
+}
+
+.rp-zoom-level {
+    min-width: 4.5em;
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+}
+
+/* One line under the photo, never over it (DESIGN-SYSTEM.md, rule 18). */
+.rp-shot figcaption {
+    color: var(--on-solid);
+    font-size: var(--fs-md);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Split: the retake over the old photo, cut away left of the line, which is the comparison itself, as the photo
+   editor's guides are the editing. Blend: the old photo over the retake, as strong as the slider says.
+   static/js/rephoto-pair.js places the line and the cut, or the old photo's strength, and lines the slider up under
+   the photo; the captions move into the slider's head, one line under the photo. */
+.rp-stage.is-split,
+.rp-stage.is-blend {
+    grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.rp-stage.is-split .rp-shot,
+.rp-stage.is-split .rp-pane {
+    touch-action: none;
+}
+
+/* In Split a press moves the line; zoomed in, only one near it does, and others move around. */
+.rp-stage.is-split .rp-shot img,
+.rp-stage.is-split.is-zoomed.is-at-line .rp-shot img {
+    cursor: ew-resize;
+}
+
+.rp-stage.is-split.is-zoomed .rp-shot img {
+    cursor: grab;
+}
+
+.rp-stage.is-split .rp-shot figcaption,
+.rp-stage.is-blend .rp-shot figcaption {
+    display: none;
+}
+
+.rp-stage.is-blend .rp-shot[data-version="0"] {
+    z-index: 1;
+}
+
+/* Edges: lines a pixel wide over the photos, drawn by static/js/rephoto-pair.js where each picture
+   lies, so the canvas keeps its pixels square rather than smoothing them on a screen with more than one per pixel. */
+.rp-edges {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    image-rendering: pixelated;
+}
+
+.rp-line {
+    position: absolute;
+    z-index: 1;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--on-solid);
+    box-shadow: 0 0 0 1px var(--media-bg);
+    pointer-events: none;
+}
+
+.rp-line-field {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    color: var(--on-solid);
+}
+
+/* The slider and its scale span the photo; the captions over them may reach past a narrow photo's edges, as far as
+   they need. static/js/rephoto-pair.js sets the insets and the captions' margins. */
+.rp-line-field > .form-range,
+.rp-line-field > .range-scale {
+    width: calc(100% - var(--rp-under-left, 0px) - var(--rp-under-right, 0px));
+    margin-left: var(--rp-under-left, 0px);
+}
+
+.rp-line-head {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) auto minmax(0, max-content);
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--sp-3);
+}
+
+.rp-line-head > :last-child {
+    text-align: right;
+}
+
+.rp-line-field .range-scale > span::before {
+    background: var(--on-solid);
+}
+
+.rp-panel {
+    min-width: 0;
+    overflow: auto;
+    container-type: inline-size;
+}
+
+.rp-panel h3 {
+    margin-top: var(--sp-4);
+}
+
+/* One label column across the panel's tables, so their values line up. */
+.rp-panel .facts th {
+    width: 10rem;
+}
+
+.rp-panel .facts .value {
+    font-size: var(--fs-xl);
+}
+
+.rp-panel .facts td.truncate {
+    max-width: 0;
+}
+
+/* A row of the retakes chooses that retake. */
+.rp-panel [data-pick] {
+    cursor: pointer;
+}
+
+/* Blink as a GIF and Publish: first in the panel, beside the photos, each ruled off from
+   what follows. */
+.rp-gif-panel,
+.rp-publish-panel {
+    padding-bottom: var(--sp-4);
+    margin-bottom: var(--sp-4);
+    border-bottom: 2px solid var(--border);
+}
+
+.rp-gif-panel .facts td,
+.rp-publish-panel .facts td {
+    width: 100%;
+}
+
+.rp-publish-panel textarea {
+    resize: vertical;
+}
+
+.rp-gif-panel .toolbar,
+.rp-publish-panel .toolbar {
+    margin-top: var(--sp-3);
+}
+
+/* The GIF made, as wide as the panel, never taller than most of the window; Save and its size and settings under it. */
+.rp-gif-made {
+    margin: var(--sp-3) 0 0;
+}
+
+.rp-gif-made img {
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    height: auto;
+    background: var(--media-bg);
+}
+
+.rp-gif-made figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-1) var(--sp-3);
+    margin-top: var(--sp-2);
+}
+
+/* GIF in the toolbar, open, looks pressed, as the views do. */
+.nav-control[data-gif-open][aria-expanded="true"] {
+    background-color: var(--accent-fill);
+    border-color: var(--border-strong);
+    color: var(--text);
+    box-shadow: inset 0 -2px var(--accent);
+}
+
+/* Taken, Both show and Accepted fill the panel at its first width, a retake marked New included; Reshaped by and
+   Redrawn, in the chosen retake's facts above, join the retakes once he widens the panel to make room. */
+@container (max-width: 30rem) {
+    .rp-panel .rp-by {
+        display: none;
+    }
+}
+
+/* Where they stood on OpenStreetMap, square and as wide as the panel; static/js/rephoto-where.js. */
+.rp-where {
+    margin: var(--sp-3) 0 0;
+}
+
+.rp-where-map {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    background: var(--basemap-osm);
+}
+
+/* As on the Day View (day.css): at a fractional zoom Chromium overlaps Leaflet's tiles and their plus-lighter blend
+   turns the doubled row white; a one-pixel overlap under normal blending leaves neither seams nor gaps. */
+.rp-where-map img.leaflet-tile {
+    mix-blend-mode: normal;
+    width: 257px !important;
+    height: 257px !important;
+}
+
+.rp-where figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-3);
+    align-items: baseline;
+    margin-top: var(--sp-1);
+}
+
+.rp-where figcaption > * {
+    white-space: nowrap;
+}
+
+/* Where they stood: MapAnything's pictures, each as wide as the panel, opening whole in a new tab. */
+.rp-pictures {
+    display: grid;
+    gap: var(--sp-3);
+    margin-top: var(--sp-3);
+}
+
+.rp-pictures figure {
+    margin: 0;
+}
+
+.rp-pictures img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    background: var(--media-bg);
+}
+
+/* The keys wrap under the title in a narrow panel rather than lose one off its edge. */
+.rp-pictures figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-3);
+    align-items: baseline;
+    margin-top: var(--sp-1);
+}
+
+.rp-pictures figcaption > * {
+    white-space: nowrap;
+}
+
+/* A colour's key: a swatch of it before its word, which stays the text's colour. */
+.rp-key::before {
+    content: '';
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.3em;
+    border-radius: 2px;
+    background: var(--key);
+}
+
+/* A place by its GPS, on the map a ring. */
+.rp-key-ring::before {
+    border-radius: 50%;
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--key);
+}
+
+.rp-key-old { --key: var(--rephoto-old); }
+.rp-key-retake { --key: var(--rephoto-retake); }
+.rp-key-seen { --key: var(--rephoto-seen); }
+.rp-key-hidden { --key: var(--rephoto-hidden); }
+.rp-key-gone { --key: var(--rephoto-gone); }
+.rp-key-near { --key: var(--rephoto-near); }
+.rp-key-far { --key: var(--rephoto-far); }
+
+/* The list: each row's old photo and latest retake side by side, whole, on black, on the row's one line. */
+.rp-thumbs img {
+    width: 10rem;
+    height: 7.5rem;
+    object-fit: contain;
+    background: var(--media-bg);
+    vertical-align: middle;
+}
+
+.rp-thumbs img + img {
+    margin-left: var(--sp-1);
+}
+
+.data-table .rp-pick {
+    width: 2rem;
+}
+
+/* A row's Dismiss and Not a match, side by side on its one line. */
+.rp-acts {
+    white-space: nowrap;
+}
+
+.rp-acts .btn + .btn {
+    margin-left: var(--sp-1);
+}
+
+/* The links to Dismissed and Not a match sit among the head's other buttons. */
+.rp-off-links {
+    display: contents;
+}
+
+/* What Not a match just did, and Undo, in the toolbar. */
+.rp-undo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-weight: var(--fw-semibold);
+}
+
+/* Publish: the steps beside what to paste, each half the page. */
+.rp-publish {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-5);
+    margin-top: var(--sp-4);
+}
+
+.rp-publish h2 {
+    margin-top: 0;
+    font-size: var(--fs-lg);
+}
+
+.rp-publish-paste td:nth-child(2) {
+    width: 100%;
+}
+
+.rp-publish-paste td:last-child {
+    white-space: nowrap;
+}
+
+.rp-publish-paste textarea {
+    font-family: var(--font-mono);
+    resize: vertical;
+}
+
+.rp-publish-takes td.truncate {
+    max-width: 0;
+}
+
+/* How a take was made, on its row's one line: Redrawn's ways side by side, each with its share. */
+.rp-made-by {
+    white-space: nowrap;
+}
+
+.rp-made-by span + span {
+    margin-left: var(--sp-3);
+}
+
+.rp-send,
+.rp-by-hand {
+    margin-top: var(--sp-4);
+}
+
+.rp-send-fields td {
+    width: 100%;
+}
+
+.rp-send-fields textarea {
+    resize: vertical;
+}
+
+/* The Rephoto map. A marker's frame, a tile's and the legend's say the photo's mark in the
+   phone app's colors; the picked photo's frame is the map's selection color. */
+
+/* Shows: a toggle for each kind, on while it shows. */
+.rp-kinds-label {
+    font-weight: var(--fw-bold);
+}
+
+.rp-kinds-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1);
+}
+
+.rp-lasso {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+}
+
+.rp-mark.is-retaken,
+.rp-mark.is-skipped,
+.rp-mark.is-picked {
+    border-width: 3px;
+}
+
+.rp-mark.is-retaken { border-color: var(--map-rephoto-retaken); }
+.rp-mark.is-retaken::after { border-top-color: var(--map-rephoto-retaken); }
+.rp-mark.is-skipped { border-color: var(--map-rephoto-skipped); }
+.rp-mark.is-skipped::after { border-top-color: var(--map-rephoto-skipped); }
+
+.rp-mark.is-picked {
+    border-color: var(--map-selected);
+    transform: scale(1.15);
+}
+
+.rp-mark.is-picked::after { border-top-color: var(--map-selected); }
+
+/* The photo under the pointer, on the map or among the photos, larger than the picked one and in the accent, as its
+   tile's ring is. */
+.map-photo-icon:hover .rp-mark,
+.rp-mark.is-highlighted {
+    border-width: 3px;
+    border-color: var(--accent);
+    transform: scale(1.3);
+}
+
+.map-photo-icon:hover .rp-mark::after,
+.rp-mark.is-highlighted::after { border-top-color: var(--accent); }
+
+/* A favorite's star or kind disc beside its marker, opposite a group's count: nothing goes on a photo
+   (DESIGN-SYSTEM.md rule 18). */
+.rp-mark-star {
+    position: absolute;
+    top: 12px;
+    right: calc(100% + 3px);
+    font-size: 17px;
+    line-height: 1;
+}
+
+.rp-badge-svg {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    vertical-align: -0.2em;
+}
+
+.rp-mark-badge {
+    position: absolute;
+    top: 11px;
+    right: calc(100% + 3px);
+    width: 19px;
+    height: 19px;
+}
+
+.rp-tile-day .rp-badge-svg {
+    width: 15px;
+    height: 15px;
+    margin-right: 0.3em;
+}
+
+.rp-badge-disc {
+    stroke: var(--favorite-edge);
+    stroke-width: 1.5;
+}
+
+.rp-badge-new-spot .rp-badge-disc { fill: var(--favorite); }
+.rp-badge-new-spot .rp-badge-glyph { fill: var(--on-bright); }
+.rp-badge-historic .rp-badge-disc { fill: var(--map-rephoto-historic); }
+.rp-badge-historic .rp-badge-glyph { fill: var(--on-solid); }
+
+/* A spot's photos spread round it (rephoto-map.js): no pointer, as none stands on its place; a line from the spot to
+   each instead, on a halo, under the photos. */
+.rp-mark.is-spread {
+    transform-origin: 50% 50%;
+}
+
+.rp-mark.is-spread::after {
+    display: none;
+}
+
+.rp-spread svg {
+    display: block;
+}
+
+.rp-spread line {
+    stroke-linecap: round;
+}
+
+.rp-spread-halo {
+    stroke: var(--map-marker-edge);
+    stroke-width: 5;
+}
+
+.rp-spread-line {
+    stroke: var(--map-rephoto-spread);
+    stroke-width: 2;
+}
+
+.rp-spread-spot {
+    fill: var(--map-rephoto-spread);
+    stroke: var(--map-marker-edge);
+    stroke-width: 2;
+}
+
+.rp-frame-swatch {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border: 3px solid var(--map-marker-edge);
+    border-radius: 3px;
+    background: var(--media-bg);
+    box-shadow: 0 0 0 1px var(--scrim-soft);
+}
+
+.rp-frame-swatch.is-retaken { border-color: var(--map-rephoto-retaken); }
+.rp-frame-swatch.is-skipped { border-color: var(--map-rephoto-skipped); }
+.rp-frame-swatch.is-picked { border-color: var(--map-selected); }
+
+.rp-picked-shot {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 var(--sp-2);
+    background: var(--media-bg);
+}
+
+.rp-picked-shot img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 55vh;
+    object-fit: contain;
+}
+
+.rp-picked .facts .value {
+    font-variant-numeric: tabular-nums;
+}
+
+/* The photos in view and a rephoto's retakes: each whole on black, its day on the one line under it. */
+.rp-grid,
+.rp-picked-pairs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: var(--sp-2);
+}
+
+/* The map's photos: squares of the 480 px thumbnails about 200 px across, to run through quickly; at
+   least 184 px, so three fit beside the scroll bar in a pane of 620. */
+.rp-grid.is-large {
+    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+}
+
+.rp-grid.is-large .rp-tile-image {
+    aspect-ratio: 1;
+}
+
+/* Every photo the map shows, drawn only near what is scrolled into view: the rows above
+   and below are padding of their height. The browser's scroll anchoring would move the list as that padding changes. */
+.rp-photos {
+    overflow-anchor: none;
+}
+
+.rp-photos .rp-grid {
+    padding-top: var(--grid-above, 0);
+    padding-bottom: var(--grid-below, 0);
+}
+
+.rp-retakes {
+    margin-top: var(--sp-3);
+}
+
+.rp-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    min-width: 0;
+    padding: 0;
+    border: 3px solid transparent;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.rp-tile.is-retaken { border-color: var(--map-rephoto-retaken); }
+.rp-tile.is-skipped { border-color: var(--map-rephoto-skipped); }
+
+.rp-tile.is-picked {
+    border-color: var(--map-selected);
+    background: var(--accent-fill);
+}
+
+/* Under the pointer, or its marker on the map is; a picked one keeps its fill. */
+.rp-tile:hover,
+.rp-tile:focus-visible,
+.rp-tile.is-highlighted {
+    border-color: var(--accent);
+    outline: none;
+}
+
+/* A favorite's star leads its day; a tile that is not one carries the star hidden, so a mark redraws only classes. */
+.rp-tile .favorite-star {
+    margin-right: 0.3em;
+    font-size: 1.15em;
+}
+
+.rp-tile:not(.is-favorite) .favorite-star {
+    display: none;
+}
+
+/* The star alone on the picked photo's toggle, larger than the other buttons' words. */
+.rp-star-button i {
+    font-size: 1.2rem;
+    line-height: 1;
+    vertical-align: -0.15em;
+}
+
+/* Clipped, so a tall photo cannot stretch the box past its ratio. */
+.rp-tile-image {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--media-bg);
+}
+
+.rp-tile-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.rp-tile-day {
+    padding: 0 var(--sp-1);
+    overflow: hidden;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rp-tile-radius {
+    font-weight: var(--fw-regular);
+}
+
+@media (max-width: 900px) {
+    .rp-stage {
+        height: 70vh;
+    }
+
+    .rp-publish {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Custom manual match workbench. */
+.rpc-create-layout {
+    align-items: start;
+}
+
+.rpc-create-card {
+    padding-bottom: var(--sp-3);
+}
+
+.rpc-create-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+}
+
+.rpc-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    min-width: 0;
+}
+
+.rpc-field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+}
+
+.rpc-inline-form {
+    display: inline;
+}
+
+.rpc-pick-tools,
+.rpc-eval-tools {
+    display: contents;
+}
+
+.rpc-pick-tools[hidden],
+.rpc-eval-tools[hidden] {
+    display: none;
+}
+
+.rpc-stage {
+    padding: var(--sp-2);
+}
+
+.rpc-pick-grid {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+    min-width: 0;
+    min-height: 0;
+}
+
+.rpc-pick-grid[hidden],
+.rpc-eval-wrap[hidden] {
+    display: none;
+}
+
+.rpc-pick-pane {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+}
+
+.rpc-canvas-wrap {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--media-bg);
+}
+
+.rpc-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+}
+
+.rpc-canvas.is-move {
+    cursor: grab;
+}
+
+.rpc-canvas.is-dragging {
+    cursor: grabbing;
+}
+
+.rpc-pick-pane figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--sp-2);
+    color: var(--on-solid);
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+}
+
+.rpc-eval-wrap {
+    position: relative;
+    grid-row: 1 / -1;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--sp-2);
+    min-width: 0;
+    min-height: 0;
+}
+
+.rpc-eval-wrap.is-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.rpc-eval-wrap.is-side .rp-shot.is-retake {
+    grid-column: 2;
+}
+
+.rpc-eval-wrap.is-split,
+.rpc-eval-wrap.is-blend {
+    grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.rpc-eval-wrap.is-split .rp-shot figcaption,
+.rpc-eval-wrap.is-blend .rp-shot figcaption {
+    display: none;
+}
+
+.rpc-eval-wrap.is-blend .rp-shot[data-eval-shot="warped"] {
+    z-index: 1;
+}
+
+.rpc-eval-wrap.is-split .rp-shot img,
+.rpc-eval-wrap.is-split.is-zoomed.is-at-line .rp-shot img {
+    cursor: ew-resize;
+}
+
+.rpc-eval-wrap.is-split.is-zoomed .rp-shot img {
+    cursor: grab;
+}
+
+.rpc-eval-wrap.is-zoomed .rp-pane {
+    touch-action: none;
+}
+
+.rpc-eval-wrap.is-zoomed .rp-pane img {
+    cursor: grab;
+}
+
+.rpc-eval-wrap.is-zoomed.is-panning .rp-shot .rp-pane img {
+    cursor: grabbing;
+}
+
+.rpc-panel .section-head:first-child {
+    margin-top: 0;
+}
+
+.rpc-loupe-section {
+    padding-bottom: var(--sp-3);
+    margin-bottom: var(--sp-3);
+    border-bottom: 1px solid var(--border);
+}
+
+.rpc-loupe-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+}
+
+.rpc-loupe-box {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    min-width: 0;
+}
+
+.rpc-loupe-canvas {
+    display: block;
+    width: 100%;
+    max-width: 11rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--media-bg);
+    image-rendering: pixelated;
+}
+
+.rpc-loupe-box figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-1);
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+}
+
+.rpc-hint {
+    margin: var(--sp-2) 0 0;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+}
+
+.rpc-section {
+    margin-top: var(--sp-3);
+}
+
+.rpc-set-zoom-crop {
+    margin-top: var(--sp-1);
+}
+
+.rpc-legend {
+    margin-bottom: var(--sp-2);
+}
+
+.rpc-constraints-scroll {
+    max-height: 22rem;
+    overflow: auto;
+}
+
+.rpc-constraints-table tbody tr {
+    cursor: pointer;
+}
+
+.rpc-constraints-table td.fill {
+    max-width: 0;
+}
+
+.rpc-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rpc-name-input {
+    width: 100%;
+    min-width: 5rem;
+    padding: 0 var(--sp-1);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font-size: var(--fs-sm);
+}
+
+.rpc-name-input:hover,
+.rpc-name-input:focus {
+    border-color: var(--border-strong);
+    background: var(--surface);
+    outline: none;
+}
+
+.rpc-export-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-3);
+}
+
+.rpc-files-facts td.truncate {
+    max-width: 0;
+}
+
+@media (max-width: 900px) {
+    .rpc-pick-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

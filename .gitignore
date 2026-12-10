@@ -1,0 +1,16 @@
+android/signing/
+android/out/
+android/local.properties
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+local-viewer/data/
+settings.json
+*.local
+__pycache__/
+*.pyc
+.venv/
+venv/
+harvest-out/
+.DS_Store

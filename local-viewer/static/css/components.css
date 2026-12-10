@@ -1,0 +1,1452 @@
+/* components.css: the shared patterns every page uses. Values come only from
+   tokens.css. */
+
+/* -------------------------------------------------------------------------
+   Page structure
+   ------------------------------------------------------------------------- */
+
+/* Title row: h1, then inline facts or metrics, then actions pushed right. */
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-2) var(--sp-5);
+    margin-bottom: var(--sp-4);
+}
+
+.page-head h1 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.page-head-actions {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+}
+
+/* Facts about the record a detail page shows (channel · duration · ID).
+   Never a sentence describing the page: titles stand alone. */
+.page-meta {
+    margin: calc(-1 * var(--sp-2)) 0 var(--sp-4);
+}
+
+/* Section heading row: h2, count, actions. */
+.section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-2) var(--sp-4);
+    margin: var(--sp-5) 0 var(--sp-2);
+}
+
+.section-head h2 {
+    margin: 0;
+}
+
+.section-head .section-count {
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.section-head-actions {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+}
+
+/* Two-column layouts: a sidebar of fixed share beside a fluid main column. */
+.split {
+    display: grid;
+    grid-template-columns: minmax(15rem, var(--split-side, 22%)) minmax(0, 1fr);
+    gap: var(--sp-4);
+    align-items: start;
+}
+
+.split.is-side-wide {
+    --split-side: 32%;
+}
+
+/* Main column first, sidebar on the right (forms: fields, then settings). */
+.split.is-side-end {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, var(--split-side, 22%));
+}
+
+.split-even {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--sp-4);
+    align-items: start;
+}
+
+/* Resizable split: the owner drags the .split-handle between the two panes
+   (static/js/split-resize.js), which sets the first pane's share in --split-share.
+   <div class="split is-resizable" data-split="page-key" data-split-initial="40">
+     <div>first pane</div>
+     <div class="split-handle" aria-label="Map width"></div>
+     <div>second pane</div>
+   </div> */
+.split.is-resizable,
+.split.is-side-end.is-resizable {
+    grid-template-columns: minmax(0, var(--split-share, 50%)) var(--sp-4) minmax(0, 1fr);
+    gap: 0;
+}
+
+.split-handle {
+    position: relative;
+    align-self: stretch;
+    cursor: col-resize;
+    touch-action: none;
+}
+
+.split-handle::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background: var(--border);
+}
+
+.split-handle:hover::before,
+.split-handle:focus-visible::before,
+.split-handle.is-dragging::before {
+    width: 4px;
+    background: var(--accent);
+}
+
+.split-handle:focus-visible {
+    outline: none;
+}
+
+.is-resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+
+/* A split that fills the window below the page head; a page with more above the split
+   sets --split-fill-offset (the height of everything above and below it). */
+.split.is-fill {
+    height: calc(100vh - var(--split-fill-offset, 7.25rem));
+    min-height: 30rem;
+    align-items: stretch;
+}
+
+/* Map pane: a Leaflet map filling the rest of its pane under a bar of legend, view buttons
+   and errors (static/js/osm-tiles.js adds the tiles).
+   <div class="map-stack">
+     <div class="map-bar">legend, buttons</div>
+     <div id="..." class="map-canvas"></div>
+   </div> */
+.map-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    min-width: 0;
+    min-height: 0;
+}
+
+.map-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2) var(--sp-4);
+}
+
+.map-canvas {
+    flex: 1 1 auto;
+    min-height: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.map-canvas.leaflet-container {
+    font-family: var(--font-sans);
+}
+
+.map-canvas .leaflet-tooltip {
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-1);
+    font-size: var(--fs-sm);
+}
+
+.map-canvas .leaflet-tooltip-top::before {
+    border-top-color: var(--border);
+}
+
+.map-canvas .leaflet-control-attribution {
+    color: var(--text);
+    background: var(--map-label-bg);
+}
+
+.map-canvas .leaflet-control-attribution a {
+    color: var(--accent);
+}
+
+/* A map's lasso (static/js/map-lasso.js, the Day View's and the Rephoto map's): while armed, drawing takes the
+   pointer from the map, and a line beside its button says how. */
+.leaflet-container.is-lassoing,
+.leaflet-container.is-lassoing .leaflet-interactive {
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.map-lasso-hint {
+    color: var(--text);
+    font-size: 12px;
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+    .split,
+    .split.is-side-end,
+    .split.is-resizable,
+    .split.is-side-end.is-resizable {
+        grid-template-columns: 1fr;
+    }
+
+    .split-handle {
+        display: none;
+    }
+
+    .split.is-fill {
+        height: auto;
+    }
+
+    .map-canvas {
+        flex: none;
+        height: 60vh;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Navigation, tabs, segmented and toggle controls
+   Hover highlights the background; selection keeps a fill and an underline.
+   ------------------------------------------------------------------------- */
+.nav-control,
+.nav-link.nav-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-1);
+    min-height: var(--control-height);
+    padding: var(--sp-1) 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    line-height: 1.3;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-fast);
+}
+
+.nav-control:hover,
+.nav-control:focus-visible,
+.nav-link.nav-control:hover,
+.nav-link.nav-control:focus-visible {
+    background-color: var(--surface-hover);
+    border-color: var(--border-strong);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.nav-control.active,
+.nav-control[aria-pressed="true"],
+.nav-control[aria-selected="true"],
+.nav-link.nav-control.active {
+    background-color: var(--accent-fill);
+    border-color: var(--border-strong);
+    color: var(--text);
+    box-shadow: inset 0 -2px var(--accent);
+}
+
+.nav-control:disabled,
+.nav-control.disabled {
+    border-style: dashed;
+    cursor: not-allowed;
+}
+
+.nav-control .count {
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Adjacent controls joined into one segmented strip. */
+.nav-control-group {
+    display: inline-flex;
+}
+
+.nav-control-group > .nav-control {
+    border-radius: 0;
+}
+
+.nav-control-group > .nav-control + .nav-control {
+    border-left: 0;
+}
+
+.nav-control-group > .nav-control:first-child {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.nav-control-group > .nav-control:last-child {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.nav-control-group > .nav-control:only-child {
+    border-radius: var(--radius-sm);
+}
+
+/* Row of filters and controls above content. */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-3);
+    margin-bottom: var(--sp-3);
+}
+
+.toolbar label {
+    font-weight: var(--fw-bold);
+    font-size: var(--fs-sm);
+    margin: 0;
+}
+
+.toolbar .form-control,
+.toolbar .form-select {
+    width: auto;
+    font-size: var(--fs-sm);
+    padding-top: var(--sp-1);
+    padding-bottom: var(--sp-1);
+}
+
+.toolbar .toolbar-grow {
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+
+.toolbar-end {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+}
+
+/* Period chooser (static/js/bay-life-map-periods.js): its label and select wrap together, and a custom range's
+   dates with why they do not apply yet. A date that keeps the range from applying has the error color's edge. */
+.period-choice,
+.period-range {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+}
+
+.period-range {
+    flex-wrap: wrap;
+}
+
+.period-range .form-control {
+    width: auto;
+}
+
+.period-range [aria-invalid="true"],
+.period-range [aria-invalid="true"]:focus {
+    border-color: var(--bad);
+    box-shadow: 0 0 0 2px var(--bad-tint);
+}
+
+.period-problem {
+    font-size: var(--fs-sm);
+}
+
+.period-range[hidden],
+.period-problem:empty {
+    display: none;
+}
+
+/* Input sized for a short number or code. */
+.input-narrow {
+    width: 8rem;
+}
+
+/* Slider with its scale: every slider shows notches, a number at each notch
+   (both ends included) and the current value.
+   <div class="range-field">
+     <div class="range-head"><label class="form-label" for="x">Priority</label><output class="range-value">5</output></div>
+     <input type="range" class="form-range" id="x" min="0" max="10">
+     <div class="range-scale" aria-hidden="true"><span>0</span>...<span>10</span></div>
+   </div>
+   Labels sit under the thumb centers of Bootstrap's 1rem thumb. */
+.range-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-2);
+}
+
+.range-value {
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.range-field .form-range {
+    display: block;
+}
+
+.range-scale {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 calc(0.5rem - 1.25ch);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.range-scale > span {
+    width: 2.5ch;
+    text-align: center;
+}
+
+.range-scale > span::before {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 0.375rem;
+    margin: 0 auto 1px;
+    background: var(--text);
+}
+
+/* A scale with more notches than numbers: each span sits at its place along the slider, --at from 0 to 1, and an
+   .is-minor span is a shorter notch without a number. */
+.range-scale.is-placed {
+    position: relative;
+    height: calc(0.375rem + 1px + 1lh);
+    padding: 0;
+}
+
+.range-scale.is-placed > span {
+    position: absolute;
+    top: 0;
+    left: calc(0.5rem + (100% - 1rem) * var(--at));
+    width: auto;
+    transform: translateX(-50%);
+}
+
+.range-scale.is-placed > span.is-minor::before {
+    height: 0.25rem;
+}
+
+/* -------------------------------------------------------------------------
+   Values and metrics
+   ------------------------------------------------------------------------- */
+
+/* Tile grid of metrics: the value dominates, its label follows beneath. */
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-4);
+}
+
+.metric {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--sp-3) var(--sp-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    min-width: 0;
+}
+
+.metric-value {
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-tight);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.metric-value .unit {
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+    margin-left: 2px;
+}
+
+.metric-label {
+    font-size: var(--fs-sm);
+}
+
+/* For short words and phrases rather than counts. */
+.metrics.is-compact .metric-value {
+    font-size: var(--fs-xl);
+}
+
+.metric-note {
+    font-size: var(--fs-sm);
+    margin-top: var(--sp-1);
+}
+
+/* Inline metric inside a sentence or title row: "475 conversations". */
+.metric-inline {
+    font-size: var(--fs-md);
+    white-space: nowrap;
+}
+
+.metric-inline strong {
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.value {
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.text-ok { color: var(--ok); }
+.text-warn { color: var(--warn); }
+.text-bad { color: var(--bad); }
+.text-accent { color: var(--accent); }
+
+/* What a form just did (Django messages, base.html): one line each above the page, the edge and
+   tint saying how it went. */
+.page-messages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-4);
+}
+
+.page-message {
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: var(--fw-semibold);
+}
+
+.page-message.is-success { border-left-color: var(--ok); background: var(--ok-tint); }
+.page-message.is-warning { border-left-color: var(--warn); background: var(--warn-tint); }
+.page-message.is-error { border-left-color: var(--bad); background: var(--bad-tint); }
+
+/* Status words (verdicts, job states): <td class="state state-problem">FAILING</td>.
+   ok = healthy, busy = working right now, check = look when convenient, problem = broken. */
+.state { font-weight: var(--fw-bold); }
+.state-ok { color: var(--ok); }
+.state-busy { color: var(--accent); }
+.state-check { color: var(--warn); }
+.state-problem { color: var(--bad); }
+
+.nowrap { white-space: nowrap; }
+
+.truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+/* -------------------------------------------------------------------------
+   Badges and tags
+   ------------------------------------------------------------------------- */
+
+/* Status badge: use with Bootstrap's .badge. */
+.badge-ok { background: var(--ok); color: var(--text-inverse); }
+.badge-warn { background: var(--warn); color: var(--text-inverse); }
+.badge-bad { background: var(--bad-solid); color: var(--on-solid); }
+.badge-info { background: var(--accent-solid); color: var(--on-solid); }
+.badge-neutral { background: var(--surface-raised); color: var(--text); border: 1px solid var(--border-strong); }
+
+/* Priority 0-10: <span class="priority priority-7">P7</span>. Fill strength rises with priority. */
+.priority {
+    display: inline-block;
+    padding: 0 var(--sp-1);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    line-height: 1.6;
+    white-space: nowrap;
+}
+.priority-3, .priority-4 { background: var(--accent-solid); border-color: var(--accent-solid); color: var(--on-solid); }
+.priority-5, .priority-6 { background: var(--warn); border-color: var(--warn); color: var(--text-inverse); }
+.priority-7, .priority-8 { background: var(--hue-orange); border-color: var(--hue-orange); color: var(--on-bright); }
+.priority-9, .priority-10 { background: var(--bad-solid); border-color: var(--bad-solid); color: var(--on-solid); }
+
+/* The favorite star, the one sign of a favorite, with no frame colour or word beside it (DESIGN-SYSTEM.md, "The
+   favorite star"): <i class="bi bi-star-fill favorite-star" role="img" aria-label="Favorite"></i>. */
+.favorite-star {
+    color: var(--favorite);
+    -webkit-text-stroke: 1px var(--favorite-edge);
+}
+
+/* Favorite star: <button class="favorite-toggle is-on" aria-pressed="true"><i class="bi bi-star-fill"></i></button>. */
+.favorite-toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font-size: var(--fs-lg);
+    line-height: 1;
+    cursor: pointer;
+}
+.favorite-toggle:hover { color: var(--accent); }
+.favorite-toggle.is-on {
+    color: var(--favorite);
+    -webkit-text-stroke: 1px var(--favorite-edge);
+}
+
+/* Item count beside a card title: <div class="card-header">Signal <span class="count">12</span></div>. */
+.card-header .count {
+    margin-left: var(--sp-2);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Neutral label chip; set --tag-color for a colored edge (tags with a legend). */
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    padding: 0 var(--sp-2);
+    border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--tag-color, var(--border-strong));
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+a.tag:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+/* Colored square holding an icon, tinted from --item-color. */
+.icon-badge {
+    --icon-badge-size: 2rem;
+    width: var(--icon-badge-size);
+    height: var(--icon-badge-size);
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--item-color, var(--text)) 16%, transparent);
+    color: var(--item-color, var(--text));
+    font-size: calc(var(--icon-badge-size) * 0.5);
+    text-decoration: none;
+}
+
+.icon-badge.is-lg { --icon-badge-size: 4rem; }
+
+/* -------------------------------------------------------------------------
+   Tables and key-value facts
+   ------------------------------------------------------------------------- */
+
+/* Single-line rows. The one .fill column takes spare width and truncates;
+   put its full text in a title attribute or on the linked detail page. */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-md);
+}
+
+.data-table th {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    text-align: left;
+    white-space: nowrap;
+    padding: var(--sp-1) var(--sp-4) var(--sp-1) 0;
+    border-bottom: 1px solid var(--border-strong);
+}
+
+.data-table td {
+    white-space: nowrap;
+    padding: var(--sp-1) var(--sp-4) var(--sp-1) 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.data-table th:first-child,
+.data-table td:first-child {
+    padding-left: var(--sp-2);
+}
+
+.data-table tbody tr:hover td {
+    background: var(--surface-hover);
+}
+
+.data-table tbody tr.is-selected td {
+    background: var(--accent-fill);
+}
+
+.data-table tbody tr.is-selected td:first-child {
+    box-shadow: inset 3px 0 var(--accent);
+}
+
+/* Row links are identified by the accent color; underline only on hover. */
+.data-table a:not(.btn) {
+    text-decoration: none;
+}
+
+.data-table a:not(.btn):hover {
+    text-decoration: underline;
+}
+
+.data-table .num {
+    text-align: right;
+}
+
+.data-table td.num {
+    font-weight: var(--fw-semibold);
+}
+
+.data-table .fill {
+    width: 100%;
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.data-table.is-dense {
+    font-size: var(--fs-sm);
+}
+
+.data-table.is-dense th {
+    font-size: var(--fs-xs);
+}
+
+/* Sortable headers (static/js/sortable-table.js): the header is a button spanning its cell.
+   Only the sorted column shows an arrow; unsorted columns keep the space empty so titles do not shift. */
+.data-table th.sortable {
+    padding: 0;
+}
+
+.sort-button {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    width: 100%;
+    padding: var(--sp-1) var(--sp-4) var(--sp-1) 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.data-table th.sortable:first-child .sort-button {
+    padding-left: var(--sp-2);
+}
+
+.data-table th.num .sort-button {
+    justify-content: flex-end;
+}
+
+.sort-button:hover {
+    background: var(--surface-hover);
+}
+
+.data-table th[aria-sort="ascending"],
+.data-table th[aria-sort="descending"] {
+    background: var(--accent-fill);
+    box-shadow: inset 0 -3px var(--accent);
+}
+
+.sort-indicator {
+    display: inline-block;
+    width: 8px;
+}
+
+th[aria-sort="ascending"] .sort-indicator::before,
+th[aria-sort="descending"] .sort-indicator::before {
+    content: "";
+    display: block;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+}
+
+th[aria-sort="ascending"] .sort-indicator::before {
+    border-bottom: 6px solid var(--text);
+}
+
+th[aria-sort="descending"] .sort-indicator::before {
+    border-top: 6px solid var(--text);
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+/* Long tables inside a section: scroll within 60% of the viewport, header pinned. */
+.table-scroll.is-capped {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.table-scroll.is-capped thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg);
+}
+
+/* Time-ordered events (Day View lists, file lists): one line per event.
+   <div class="event-list">
+     <a class="event-row" href="..." data-time="...">
+       <span class="event-time">14:05 PDT</span>
+       <span class="icon-badge" style="--item-color: var(--src-google)"><i class="bi bi-search"></i></span>
+       <span class="event-title">Query</span><span class="event-meta">web · Search</span>
+       <span class="event-end">3 MB</span>
+     </a>
+   </div>
+   Details sit inline after the title, never on a second line. */
+.event-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.event-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-width: 0;
+    padding: var(--sp-2) var(--sp-3);
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.event-row:last-child {
+    border-bottom: 0;
+}
+
+a.event-row:hover,
+.event-row.is-link:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+    cursor: pointer;
+}
+
+/* The row nearest the playback time. */
+.event-row.time-active {
+    background: var(--accent-tint);
+    box-shadow: inset 3px 0 var(--accent);
+}
+
+.event-row .icon-badge {
+    --icon-badge-size: 1.75rem;
+}
+
+.event-time {
+    flex: none;
+    min-width: 5.5rem;
+    text-align: right;
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.event-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: var(--fw-semibold);
+}
+
+.event-meta {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: var(--fs-sm);
+}
+
+/* Optional detail parts: <span class="event-meta"><span>a</span><span>b</span></span> renders "a · b". */
+.event-meta > * + *::before {
+    content: ' · ';
+}
+
+.event-end {
+    flex: none;
+    margin-left: auto;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Inline thumbnails inside an event row; extra images are clipped so the row stays one line. */
+.event-thumbs {
+    flex: 0 1 auto;
+    display: flex;
+    gap: 2px;
+    max-width: 35%;
+    overflow: hidden;
+}
+
+.event-thumbs img {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    cursor: zoom-in;
+}
+
+/* Ranked horizontal bars: rank, label, bar and value on one line per item.
+   Set --bar-color on the list to color the bars. */
+.bar-list {
+    display: grid;
+    grid-template-columns: auto minmax(8rem, 24%) minmax(0, 1fr) auto;
+    gap: var(--sp-1) var(--sp-3);
+    align-items: center;
+}
+
+.bar-list > .bar-row {
+    display: contents;
+}
+
+.bar-rank {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.bar-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bar-track {
+    display: block;
+    height: 1.25rem;
+    background: var(--surface-raised);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.bar-fill {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    background: var(--bar-color, var(--accent));
+}
+
+.bar-value {
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+/* Key-value list: bold labels in a narrow column, values beside them. */
+.facts {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.facts th {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    white-space: nowrap;
+    vertical-align: baseline;
+    padding: var(--sp-1) var(--sp-4) var(--sp-1) 0;
+    width: 1%;
+}
+
+.facts td {
+    padding: var(--sp-1) 0;
+    vertical-align: baseline;
+    overflow-wrap: anywhere;
+}
+
+.facts .value,
+.facts .mono {
+    font-weight: var(--fw-semibold);
+}
+
+/* Label-over-value pairs: <dl class="fact-grid"><div><dt>Label</dt><dd>Value</dd></div></dl>. */
+.fact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: var(--sp-3);
+    margin: 0;
+}
+
+.fact-grid dt {
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+    margin-bottom: 2px;
+}
+
+.fact-grid dd {
+    margin: 0;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* Scrolling monospace text: logs, raw payloads. */
+.code-view {
+    margin: 0;
+    max-height: 70vh;
+    overflow: auto;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+/* Rendered markdown and other long-form text. */
+.prose {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.prose > :last-child { margin-bottom: 0; }
+.prose p, .prose ul, .prose ol, .prose pre, .prose blockquote, .prose table { margin: 0 0 var(--sp-3); }
+.prose ul, .prose ol { padding-left: var(--sp-5); }
+.prose h1, .prose h2, .prose h3, .prose h4 { margin: var(--sp-4) 0 var(--sp-2); }
+.prose h1 { font-size: var(--fs-xl); }
+.prose h2 { font-size: var(--fs-lg); }
+.prose h3, .prose h4 { font-size: var(--fs-md); }
+
+.prose pre {
+    background: var(--bg);
+    overflow-x: auto;
+}
+
+.prose code {
+    padding: 0 var(--sp-1);
+    border-radius: var(--radius-sm);
+    background: var(--surface-hover);
+}
+
+.prose pre code {
+    padding: 0;
+    background: transparent;
+}
+
+.prose blockquote {
+    padding-left: var(--sp-3);
+    border-left: 3px solid var(--border-strong);
+}
+
+.prose table {
+    border-collapse: collapse;
+}
+
+.prose th,
+.prose td {
+    padding: var(--sp-1) var(--sp-2);
+    border: 1px solid var(--border);
+}
+
+.prose th {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+}
+
+/* Chart panel: a bordered frame that the user can resize vertically with the
+   bottom handle; the chart inside must redraw to the new height. */
+.chart-panel {
+    position: relative;
+    height: var(--chart-height, 31rem);
+    min-height: 12rem;
+    padding: var(--sp-3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.chart-panel > .chart-body {
+    width: 100%;
+    height: 100%;
+}
+
+.chart-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    border-radius: var(--radius);
+}
+
+.resize-handle {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: ns-resize;
+}
+
+.resize-handle::after {
+    content: '';
+    width: 40px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border-strong);
+}
+
+.resize-handle:hover::after {
+    background: var(--accent);
+}
+
+/* Plotly's toolbar icons follow the text color. */
+.js-plotly-plot .plotly .modebar { background: transparent !important; }
+.js-plotly-plot .plotly .modebar-btn path { fill: var(--text) !important; }
+.js-plotly-plot .plotly .modebar-btn:hover path { fill: var(--accent) !important; }
+
+/* -------------------------------------------------------------------------
+   Messages and states
+   ------------------------------------------------------------------------- */
+.empty-state {
+    padding: var(--sp-6) var(--sp-4);
+    text-align: center;
+    font-size: var(--fs-lg);
+}
+
+.empty-state .bi {
+    display: block;
+    font-size: 2.5rem;
+    margin-bottom: var(--sp-2);
+}
+
+.error-text {
+    color: var(--bad);
+    font-weight: var(--fw-semibold);
+}
+
+.spinner {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid var(--border-strong);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Native disclosure: <details class="disclosure"><summary>Title <span class="count">3</span></summary>. */
+.disclosure > summary {
+    cursor: pointer;
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-bold);
+    margin: var(--sp-5) 0 var(--sp-2);
+}
+
+.disclosure > summary .count {
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    margin-left: var(--sp-2);
+}
+
+/* A page's keys behind "?" (templates/core/_page_keys.html, static/js/page-keys.js): a Bootstrap modal, above the
+   full-screen viewer too. */
+.keys-modal {
+    z-index: calc(var(--z-overlay) + 2);
+}
+
+/* -------------------------------------------------------------------------
+   Legends: every visual encoding gets one (AGENTS.md, "Legends required").
+   ------------------------------------------------------------------------- */
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-4);
+    font-size: var(--fs-sm);
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.swatch {
+    width: 12px;
+    height: 12px;
+    flex: none;
+    border-radius: 2px;
+    background: var(--swatch-color, var(--text));
+}
+
+.swatch.is-line {
+    width: 20px;
+    height: 4px;
+}
+
+.swatch.is-dot {
+    border-radius: 50%;
+}
+
+.swatch.is-dashed {
+    background: repeating-linear-gradient(to right, var(--swatch-color, var(--text)) 0 4px, transparent 4px 7px);
+}
+
+/* An outlined circle: an area's boundary on a map. */
+.swatch.is-ring {
+    border-radius: 50%;
+    background: transparent;
+    border: 2px solid var(--swatch-color, var(--text));
+}
+
+/* An outlined, lightly filled shape: a border drawn on a map. */
+.swatch.is-area {
+    width: 16px;
+    background: color-mix(in srgb, var(--swatch-color, var(--text)) 15%, transparent);
+    border: 2px solid var(--swatch-color, var(--text));
+}
+
+.swatch.is-dashed-edge {
+    border-style: dashed;
+}
+
+/* -------------------------------------------------------------------------
+   Movement modes: colors are the --movement-* tokens. Canvas and Leaflet
+   code reads them through Tokens.movement(mode) in tokens.js.
+   ------------------------------------------------------------------------- */
+[data-movement="stationary"], .mode-stationary { --movement-color: var(--movement-stationary); }
+[data-movement="walking"], .mode-walking { --movement-color: var(--movement-walking); }
+[data-movement="walking_or_cycling"], .mode-walking_or_cycling { --movement-color: var(--movement-walking_or_cycling); }
+[data-movement="cycling"], .mode-cycling { --movement-color: var(--movement-cycling); }
+[data-movement="driving"], .mode-driving { --movement-color: var(--movement-driving); }
+[data-movement="boating"], .mode-boating { --movement-color: var(--movement-boating); }
+[data-movement="flying"], .mode-flying { --movement-color: var(--movement-flying); }
+[data-movement="running"], .mode-running { --movement-color: var(--movement-running); }
+[data-movement="unknown"], .mode-unknown { --movement-color: var(--movement-unknown); }
+[data-movement] { --item-color: var(--movement-color); }
+
+.mode-badge {
+    background: color-mix(in srgb, var(--movement-color) 22%, transparent);
+    border: 1px solid var(--movement-color);
+    color: var(--text);
+}
+
+/* -------------------------------------------------------------------------
+   Tiles: clickable cards in a fluid grid (files, videos, viewers).
+   ------------------------------------------------------------------------- */
+.tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--tile-min, 13.5rem), 1fr));
+    gap: var(--sp-3);
+}
+
+.tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    color: var(--text);
+    text-decoration: none;
+}
+
+a.tile:hover,
+.tile.is-link:hover {
+    border-color: var(--accent);
+    color: var(--text);
+}
+
+.tile-grid.is-wide {
+    --tile-min: 22rem;
+}
+
+.tile-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: var(--sp-3);
+    min-width: 0;
+}
+
+.tile-body h3 {
+    font-size: var(--fs-lg);
+    margin: 0;
+}
+
+.tile-actions {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+}
+
+.tile-title {
+    font-weight: var(--fw-bold);
+    overflow-wrap: anywhere;
+}
+
+/* Single-line link cards: icon badge, label, optional end count or badge. */
+.link-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--sp-2);
+}
+
+.link-tile {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+a.link-tile:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+    color: var(--text);
+}
+
+.link-tile.is-disabled {
+    border-style: dashed;
+    font-weight: var(--fw-regular);
+    cursor: not-allowed;
+}
+
+.link-tile-end {
+    margin-left: auto;
+    flex: none;
+}
+
+/* Bar plus its percentage on one line. */
+.progress-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.progress-inline .progress {
+    width: 6rem;
+}
+
+/* Media frame with a fixed aspect ratio. */
+.media-frame {
+    position: relative;
+    aspect-ratio: var(--media-ratio, 16 / 9);
+    background: var(--media-bg);
+    overflow: hidden;
+}
+
+.media-frame img,
+.media-frame video,
+.media-frame iframe {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+}
+
+.media-frame.is-contain img,
+.media-frame.is-contain video {
+    object-fit: contain;
+}
+
+/* Video and audio player: the copy of my shared library in static/media-player/
+   with these tokens mapped onto its own. */
+.mp {
+    --mp-bg: var(--surface);
+    --mp-text: var(--text);
+    --mp-border: var(--border-strong);
+    --mp-accent: var(--accent-solid);
+    --mp-accent-text: var(--on-solid);
+    --mp-hover: var(--surface-hover);
+    --mp-marker: var(--hue-orange);
+    --mp-error: var(--bad);
+    --mp-media-bg: var(--media-bg);
+    --mp-overlay-bg: var(--scrim);
+    --mp-overlay-text: var(--on-solid);
+    --mp-overlay-hover: var(--media-hover);
+    --mp-font: var(--font-sans);
+    --mp-radius: var(--radius);
+    --mp-radius-sm: var(--radius-sm);
+    --mp-fs-value: var(--fs-xl);
+    --mp-fs-control: var(--fs-sm);
+    --mp-fs-small: var(--fs-xs);
+}
+
+/* A player on --media-bg (file previews): white on black in both themes, without an outline
+   of its own since the black area frames it. */
+.mp.is-on-media,
+.is-on-media .mp {
+    --mp-bg: var(--media-bg);
+    --mp-text: var(--on-solid);
+    --mp-border: var(--on-solid);
+    --mp-hover: var(--media-hover);
+    border-color: var(--media-bg);
+}
+
+/* Stand-in when the media is missing or not downloaded yet. */
+.media-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-1);
+    background: var(--surface-raised);
+    color: var(--text);
+}
+
+.media-placeholder .bi {
+    font-size: 2.5rem;
+}
