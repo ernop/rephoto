@@ -75,7 +75,7 @@ python3 -m unittest -v test_server
 python3 -u server.py   # listens on http://127.0.0.1:8793/
 ```
 
-When the phone is connected by USB and by Wi-Fi at once, the viewer uses the cable. When different devices are connected, and none or several of them by cable, it names them and reads none.
+When the phone is connected by USB and by Wi-Fi at once, the viewer uses the cable. On Windows adb may not say which one that is; the viewer then uses the newer one. When different devices are connected, and none or several of them by cable, it names them and reads none.
 
 ### Shared Web Modules (`web/`)
 

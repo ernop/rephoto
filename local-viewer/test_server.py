@@ -167,6 +167,13 @@ class NeedPhoneTest(unittest.TestCase):
               self.assertRaisesRegex(server.PhoneError, '^adb exec-out cat failed: adb: device offline$')):
             server.adb('exec-out', 'cat', 'a photo', phone='MADEUPNUMBER1')
 
+    def test_a_phone_that_has_left_the_wifi_without_adb_knowing_yet(self):
+        def silent(command, *, timeout, **_):
+            raise subprocess.TimeoutExpired(command, timeout)
+        with (mock.patch.object(server.subprocess, 'run', silent),
+              self.assertRaisesRegex(server.PhoneError, '^adb exec-out gave no full answer within 60 seconds')):
+            server.adb('exec-out', 'cat', 'a photo', phone=WIFI_NAME)
+
 
 class StateTest(unittest.TestCase):
     def setUp(self):

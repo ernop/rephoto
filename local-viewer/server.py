@@ -102,6 +102,9 @@ def adb(*args: str, phone: str | None) -> bytes:
         result = subprocess.run(command, capture_output=True, timeout=ADB_TIMEOUT, check=False)
     except FileNotFoundError as exc:
         raise PhoneError(f'No adb at {ADB}: install Android platform-tools there.') from exc
+    except subprocess.TimeoutExpired as exc:
+        raise PhoneError(f"adb {args[0]} gave no full answer within {ADB_TIMEOUT} seconds. A phone that has just left "
+                         "the Wi-Fi stays on adb's list for some time.") from exc
     if result.returncode != 0:
         said = (result.stderr or result.stdout).decode('utf-8', 'replace').strip()
         raise PhoneError(f'adb {" ".join(args[:2])} failed: {said}')
