@@ -1,6 +1,6 @@
 # rephoto — Agent Entry Point
 
-Canonical repository for the Rephoto Android app (`android/`), USB-ADB local viewer (`local-viewer/`), shared browser comparison/GIF ES modules (`web/`), standalone Python alignment/standpoint/wording helpers (`python/rephoto_lib/`), and historic area harvester (`tools/`).
+Canonical repository for the Rephoto Android app (`android/`), ADB local viewer (`local-viewer/`), shared browser comparison/GIF ES modules (`web/`), standalone Python alignment/standpoint/wording helpers (`python/rephoto_lib/`), and historic area harvester (`tools/`).
 
 ## Commands
 
@@ -8,7 +8,7 @@ Canonical repository for the Rephoto Android app (`android/`), USB-ADB local vie
 # Android unit tests + release APK build (uses gitignored android/signing/)
 cd android && ./build.sh
 
-# Local USB-ADB viewer unit tests
+# Local ADB viewer unit tests
 cd local-viewer && python3 -m unittest -v test_server
 
 # Shared JS module unit tests

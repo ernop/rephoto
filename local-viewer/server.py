@@ -1,11 +1,11 @@
 """
-Local viewer for the phone's New spots and their retakes over USB adb, http://rephoto.localhost, port PORT.
+Local viewer for the phone's New spots and their retakes over adb, http://rephoto.localhost, port PORT.
 
 A New spot is a photo taken in the app from the map's + button. Its note lives in the phone's
 Documents/Rephoto/base/, each retake's note in Documents/Rephoto/, and both photos in DCIM/Camera. Each page reads the
-notes and the list of DCIM/Camera from the phone over USB with adb, once. A photo comes from the phone when the browser
-first asks for it, is checked against the SHA-256 its note gives, and the browser caches it, since a file's name never
-gets other content. This computer stores only which pairs the user dismissed, marked not a match, or opened:
+notes and the list of DCIM/Camera from the phone with adb, by cable or Wi-Fi, once. A photo comes from the phone when
+the browser first asks for it, is checked against the SHA-256 its note gives, and the browser caches it, since a file's
+name never gets other content. This computer stores only which pairs the user dismissed, marked not a match, or opened:
 data/state.json.
 
 The pages reuse the shared web scripts and styles from ../web/ (rephoto-pair.js, rephoto-pairs.js,
@@ -27,6 +27,7 @@ from datetime import datetime
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import NamedTuple
 from urllib.parse import parse_qs, urlsplit
 
 REPO = Path(__file__).resolve().parent.parent
@@ -64,7 +65,11 @@ SNAPSHOT = (f'cd {NOTES} || exit 1; set --; for note in base/*.json *.json; do [
             'printf "\\n@@ %s\\n", ARGV[i++]; printf "\\n@@ %s\\n", ARGV[i++] } { print } '
             'END { while (i < ARGC) printf "\\n@@ %s\\n", ARGV[i++] }\' "$@" || exit 1; '
             f'printf "\\n@@ camera\\n"; ls {CAMERA}')
-PHONE_READS = 4  # photos read from the phone at once; the USB link is shared, and each read is an adb process
+PHONE_READS = 4  # photos read from the phone at once; the link is shared, and each read is an adb process
+# A line of `adb devices -l`: name, state, and what else adb knows, the id last. By cable the name is the phone's serial
+# number; by Wi-Fi it holds that number and can hold a space.
+CONNECTION = re.compile(r'(adb-(.+)-\w+(?: \(\d+\))?\._adb-tls-connect\._tcp|\S+) +(.+?)( usb:\S+)?(?: \w+:.*)? '
+                        r'transport_id:(\d+)')
 SHA256 = re.compile(r'[0-9a-f]{64}')
 KEY = re.compile(r'[0-9a-f]{12}-[0-9a-f]{12}')
 PHOTO_NAME = re.compile(r'[\w.-]+\.(?i:jpe?g)', re.ASCII)
@@ -90,9 +95,11 @@ class StateError(RuntimeError):
     """data/state.json cannot be read."""
 
 
-def adb(*args: str) -> bytes:
+def adb(*args: str, phone: str | None) -> bytes:
+    """What adb prints. phone is the name need_phone() gives; only adb's own list of devices goes without."""
+    command = [str(ADB), *(['-s', phone] if phone else []), *args]
     try:
-        result = subprocess.run([str(ADB), *args], capture_output=True, timeout=ADB_TIMEOUT, check=False)
+        result = subprocess.run(command, capture_output=True, timeout=ADB_TIMEOUT, check=False)
     except FileNotFoundError as exc:
         raise PhoneError(f'No adb at {ADB}: install Android platform-tools there.') from exc
     if result.returncode != 0:
@@ -101,20 +108,41 @@ def adb(*args: str) -> bytes:
     return result.stdout
 
 
-def need_phone() -> None:
-    """Raises PhoneError, saying what to do, unless adb can use exactly one phone. A phone charging on the cable can
-    still be out of adb's reach: a loose plug, a cable or port that carries only power, or USB debugging off."""
-    states = [line.partition('\t')[2] for line in adb('devices').decode('utf-8').splitlines() if '\t' in line]
-    if states == ['device']:
-        return
-    if not states:
-        raise PhoneError('Cannot reach the phone over USB, though it may be charging: replug it or try another '
-                         'cable or port, with USB debugging on.')
-    if len(states) > 1:
-        raise PhoneError('More than one phone or emulator is connected: leave only the phone.')
-    if states[0] == 'unauthorized':
-        raise PhoneError('The phone has not allowed this computer: unlock it and tap Allow on "Allow USB debugging?".')
-    raise PhoneError(f'The phone is on USB but not ready ({states[0]}): unplug it and plug it back in.')
+class Connection(NamedTuple):
+    """A phone on the cable and on Wi-Fi has two, and adb takes them for two devices. The best one is the greatest."""
+    ready: bool
+    by_cable: bool  # not known on Windows, where adb does not say it
+    id: int  # adb counts on: of two by Wi-Fi, the older one can be dead already
+    phone: str
+    name: str
+    state: str
+
+    def __str__(self) -> str:
+        return f'{self.name}{" on the cable" if self.by_cable else ""}{"" if self.ready else f" ({self.state})"}'
+
+
+def need_phone() -> str:
+    """The name adb has for the phone: the one on the cable, else the only one. A phone that is not ready on the cable,
+    such as one that has not allowed this computer there, can be so by Wi-Fi. Raises PhoneError, saying what to do,
+    without such a phone. One charging on the cable can still be out of adb's reach: a loose plug, a cable or port that
+    carries only power, or USB debugging off."""
+    found = [CONNECTION.match(line) for line in adb('devices', '-l', phone=None).decode('utf-8').splitlines()]
+    connections = [Connection(line[3] == 'device', bool(line[4]), int(line[5]), line[2] or line[1], line[1], line[3])
+                   for line in found if line]
+    phones = {each.phone for each in connections if each.by_cable} or {each.phone for each in connections}
+    if not phones:
+        raise PhoneError('Cannot reach the phone over USB or Wi-Fi. On the cable it may be charging all the same: '
+                         'replug it or try another cable or port, with USB debugging on.')
+    if len(phones) > 1:
+        raise PhoneError(f'More than one phone or emulator is connected ({", ".join(map(str, connections))}): '
+                         'leave only the phone.')
+    best = max(each for each in connections if each.phone in phones)
+    if best.ready:
+        return best.name
+    if best.state == 'unauthorized':
+        raise PhoneError(f'The phone{" on the cable" if best.by_cable else ""} has not allowed this computer: unlock '
+                         'it and tap Allow on "Allow USB debugging?".')
+    raise PhoneError(f'The phone is connected but not ready ({best.state}): on the cable, unplug it and plug it back in.')
 
 
 @dataclass(frozen=True, eq=False)
@@ -227,12 +255,11 @@ def parse_snapshot(text: str) -> Snapshot:
 
 
 def read_phone() -> Snapshot:
-    need_phone()
-    return parse_snapshot(adb('shell', SNAPSHOT).decode('utf-8'))
+    return parse_snapshot(adb('shell', SNAPSHOT, phone=need_phone()).decode('utf-8'))
 
 
 def read_photo(name: str) -> bytes:
-    return adb('exec-out', 'cat', f'{CAMERA}/{name}')
+    return adb('exec-out', 'cat', f'{CAMERA}/{name}', phone=need_phone())
 
 
 class State:

@@ -6,6 +6,7 @@ import hashlib
 import http.client
 import json
 import re
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -78,21 +79,93 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(series.latest.name, 'PXL_second.jpg')
 
 
-class NeedPhoneTest(unittest.TestCase):
-    def said(self, devices: str) -> str:
-        with mock.patch.object(server, 'adb', return_value=f'List of devices attached\n{devices}\n'.encode()):
-            try:
-                server.need_phone()
-            except server.PhoneError as exc:
-                return str(exc)
-        return ''
+# Lines of `adb devices -l`. One phone, on the cable and by Wi-Fi: CABLE and WIFI. NOT_ALLOWED: it has not allowed this
+# computer on the cable. WIFI_AGAIN: it is back, and adb still lists the connection from before.
+CABLE = 'MADEUPNUMBER1          device usb:3-2 product:p model:m device:d transport_id:4'
+NOT_ALLOWED = 'MADEUPNUMBER1          unauthorized usb:3-2 transport_id:4'
+WIFI = 'adb-MADEUPNUMBER1-AbCdEf._adb-tls-connect._tcp device product:p model:m device:d transport_id:5'
+WIFI_AGAIN = 'adb-MADEUPNUMBER1-AbCdEf (2)._adb-tls-connect._tcp device product:p model:m device:d transport_id:12'
+OTHER_CABLE = 'MADEUPNUMBER2          device usb:3-4 product:p model:m device:d transport_id:6'
+EMULATOR = 'emulator-5554          device product:p model:m device:d transport_id:7'
+WIFI_NAME, WIFI_AGAIN_NAME = (line.partition(' device ')[0] for line in (WIFI, WIFI_AGAIN))
 
-    def test_each_state(self):
-        self.assertEqual(self.said('MADEUPNUMBER1\tdevice'), '')
-        self.assertIn('Cannot reach the phone', self.said(''))
-        self.assertIn('Allow USB debugging', self.said('MADEUPNUMBER1\tunauthorized'))
-        self.assertIn('not ready (offline)', self.said('MADEUPNUMBER1\toffline'))
-        self.assertIn('More than one', self.said('MADEUPNUMBER1\tdevice\nemulator-5554\tdevice'))
+
+def on_windows(line: str) -> str:
+    """As adb prints it there: without the USB port."""
+    return re.sub(r' usb:\S+', '', line) + '\r'
+
+
+class NeedPhoneTest(unittest.TestCase):
+    def setUp(self):
+        self.asked: list[list[str]] = []
+        patched = mock.patch.object(server.subprocess, 'run', self.run_adb)
+        patched.start()
+        self.addCleanup(patched.stop)
+
+    def run_adb(self, command, **_):
+        self.asked.append(command[1:])
+        said = '\n'.join(['List of devices attached', *self.listed, '', '']) if command[1] == 'devices' else PHONE
+        return subprocess.CompletedProcess(command, 0, said.encode(), b'')
+
+    def chosen(self, *listed: str) -> str:
+        """The connection that both ways to the phone take, each after one look at the list."""
+        self.listed, names = listed, set()
+        for read in (server.read_phone, lambda: server.read_photo('PXL_spot.jpg')):
+            self.asked.clear()
+            read()
+            look, (option, name, *_) = self.asked
+            self.assertEqual((look, option), (['devices', '-l'], '-s'))
+            names.add(name)
+        [name] = names
+        return name
+
+    def said(self, *listed: str) -> str:
+        """Why the phone cannot be read. adb is asked for nothing but its list."""
+        self.listed = listed
+        self.asked.clear()
+        with self.assertRaises(server.PhoneError) as raised:
+            server.read_phone()
+        self.assertEqual(self.asked, [['devices', '-l']])
+        return str(raised.exception)
+
+    def test_the_phone_on_the_cable_else_by_wifi(self):
+        self.assertEqual(self.chosen(CABLE), 'MADEUPNUMBER1')
+        self.assertEqual(self.chosen(WIFI), WIFI_NAME)
+        self.assertEqual(self.chosen(CABLE, WIFI), 'MADEUPNUMBER1')
+        self.assertEqual(self.chosen(CABLE, EMULATOR), 'MADEUPNUMBER1')
+        self.assertEqual(self.chosen(WIFI_AGAIN, WIFI), WIFI_AGAIN_NAME)
+
+    def test_a_phone_that_has_allowed_this_computer_by_wifi_only(self):
+        self.assertEqual(self.chosen(NOT_ALLOWED, WIFI), WIFI_NAME)
+        self.assertEqual(self.chosen(on_windows(NOT_ALLOWED), on_windows(WIFI)), WIFI_NAME)
+
+    def test_windows_does_not_say_which_is_on_the_cable(self):
+        self.assertEqual(self.chosen(on_windows(CABLE)), 'MADEUPNUMBER1')
+        self.assertIn(self.chosen(on_windows(CABLE), on_windows(WIFI)), ('MADEUPNUMBER1', WIFI_NAME))
+        self.assertIn('More than one', self.said(on_windows(CABLE), on_windows(EMULATOR)))
+
+    def test_devices_that_really_differ(self):
+        self.assertIn('More than one phone or emulator is connected (MADEUPNUMBER1 on the cable, MADEUPNUMBER2 on the '
+                      'cable)', self.said(CABLE, OTHER_CABLE))
+        self.assertIn(f'More than one phone or emulator is connected ({WIFI_NAME}, emulator-5554)',
+                      self.said(WIFI, EMULATOR))
+        self.assertIn('(MADEUPNUMBER1 on the cable (unauthorized), MADEUPNUMBER2 on the cable)',
+                      self.said(NOT_ALLOWED, OTHER_CABLE))
+
+    def test_a_phone_that_adb_cannot_use(self):
+        self.assertIn('Cannot reach the phone', self.said())
+        for others in ((), (EMULATOR,), (WIFI.replace('MADEUPNUMBER1', 'MADEUPNUMBER2'),)):
+            self.assertIn('The phone on the cable has not allowed this computer', self.said(NOT_ALLOWED, *others))
+        for line in (CABLE, WIFI):
+            self.assertIn('not ready (offline)', self.said(line.replace(' device ', ' offline ')))
+        denied = 'no permissions (missing udev rules?); see [http://developer.android.com/tools/device.html]'
+        self.assertIn(f'not ready ({denied})', self.said(CABLE.replace('device', denied, 1)))
+
+    def test_an_error_names_the_command_and_not_the_connection(self):
+        failed = subprocess.CompletedProcess([], 1, b'', b'adb: device offline')
+        with (mock.patch.object(server.subprocess, 'run', return_value=failed),
+              self.assertRaisesRegex(server.PhoneError, '^adb exec-out cat failed: adb: device offline$')):
+            server.adb('exec-out', 'cat', 'a photo', phone='MADEUPNUMBER1')
 
 
 class StateTest(unittest.TestCase):
