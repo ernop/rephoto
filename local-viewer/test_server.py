@@ -88,11 +88,11 @@ class NeedPhoneTest(unittest.TestCase):
         return ''
 
     def test_each_state(self):
-        self.assertEqual(self.said('47021FDAS004B3\tdevice'), '')
+        self.assertEqual(self.said('MADEUPNUMBER1\tdevice'), '')
         self.assertIn('Cannot reach the phone', self.said(''))
-        self.assertIn('Allow USB debugging', self.said('47021FDAS004B3\tunauthorized'))
-        self.assertIn('not ready (offline)', self.said('47021FDAS004B3\toffline'))
-        self.assertIn('More than one', self.said('47021FDAS004B3\tdevice\nemulator-5554\tdevice'))
+        self.assertIn('Allow USB debugging', self.said('MADEUPNUMBER1\tunauthorized'))
+        self.assertIn('not ready (offline)', self.said('MADEUPNUMBER1\toffline'))
+        self.assertIn('More than one', self.said('MADEUPNUMBER1\tdevice\nemulator-5554\tdevice'))
 
 
 class StateTest(unittest.TestCase):
